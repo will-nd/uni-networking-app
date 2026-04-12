@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git config:*)",
+      "Bash(git -C /Users/macbookair/Projects/unimate/client status)",
+      "Bash(git -C /Users/macbookair/Projects/unimate/client log --oneline -5)"
+    ]
+  }
+}

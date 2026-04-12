@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Expo
+client/.expo/
+client/dist/
+
+# macOS
+.DS_Store
+
+# Logs
+npm-debug.log*
