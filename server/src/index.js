@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const authRoutes = require('./core/routes/authRoutes');
+const { protect } = require('./core/middleware/authMiddleware');
 
 dotenv.config();
 
@@ -17,6 +18,11 @@ app.use('/api/auth', authRoutes);
 // Test route
 app.get('/', (req, res) => {
   res.json({ message: 'UniMate API is running' });
+});
+
+// Protected test route
+app.get('/api/protected', protect, (req, res) => {
+  res.json({ message: `Hello ${req.user.firstName}, you are authenticated!` });
 });
 
 mongoose
