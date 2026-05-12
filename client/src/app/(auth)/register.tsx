@@ -25,7 +25,14 @@ import { Link } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../core/context/AuthContext';
 import { authService } from '../../core/services/authService';
-import { colors, gradients, radius, spacing, typography, shadows } from '../../core/theme';
+import {
+  colors,
+  gradients,
+  radius,
+  spacing,
+  typography,
+  shadows,
+} from '../../core/theme';
 
 // The universities currently supported, shown as a hint to the user.
 const SUPPORTED_DOMAINS = 'nottingham.ac.uk · herts.ac.uk';
@@ -38,23 +45,34 @@ export default function RegisterScreen() {
     lastName: '',
     email: '',
     password: '',
+    confirmPassword: '',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Helper so we don't repeat setForm for every field
   const update = (key: keyof typeof form) => (value: string) =>
-    setForm(f => ({ ...f, [key]: value }));
+    setForm((f) => ({ ...f, [key]: value }));
 
   async function handleRegister() {
-    const { firstName, lastName, email, password } = form;
+    const { firstName, lastName, email, password, confirmPassword } = form;
 
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      !password.trim() ||
+      !confirmPassword.trim()
+    ) {
       setError('All fields are required.');
       return;
     }
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
       return;
     }
 
@@ -103,7 +121,9 @@ export default function RegisterScreen() {
         {/* ── Form card ────────────────────────────────────────────────── */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Create account</Text>
-          <Text style={styles.cardSubtitle}>Sign up with your university email</Text>
+          <Text style={styles.cardSubtitle}>
+            Sign up with your university email
+          </Text>
 
           {error && (
             <View style={styles.errorBanner}>
@@ -113,7 +133,9 @@ export default function RegisterScreen() {
 
           {/* Name row — first + last side by side */}
           <View style={styles.nameRow}>
-            <View style={[styles.fieldGroup, { flex: 1, marginRight: spacing[3] }]}>
+            <View
+              style={[styles.fieldGroup, { flex: 1, marginRight: spacing[3] }]}
+            >
               <Text style={styles.label}>First name</Text>
               <TextInput
                 style={styles.input}
@@ -176,8 +198,27 @@ export default function RegisterScreen() {
             />
           </View>
 
+          {/* Confirm password */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Confirm password</Text>
+            <TextInput
+              style={styles.input}
+              value={form.confirmPassword}
+              onChangeText={update('confirmPassword')}
+              placeholder="Re-enter your password"
+              placeholderTextColor={colors.ink4}
+              secureTextEntry
+              autoComplete="new-password"
+              returnKeyType="done"
+              onSubmitEditing={handleRegister}
+            />
+          </View>
+
           <Pressable
-            style={({ pressed }) => [styles.primaryBtn, pressed && styles.primaryBtnPressed]}
+            style={({ pressed }) => [
+              styles.primaryBtn,
+              pressed && styles.primaryBtnPressed,
+            ]}
             onPress={handleRegister}
             disabled={isLoading}
           >
@@ -220,13 +261,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logoMark: {
-    width: 52, height: 52, borderRadius: radius.md,
+    width: 52,
+    height: 52,
+    borderRadius: radius.md,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center', justifyContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing[3],
   },
   logoText: { fontSize: 28, color: '#fff' },
-  appName: { ...typography.display, color: '#fff', letterSpacing: 2, marginBottom: spacing[2] },
+  appName: {
+    ...typography.display,
+    color: '#fff',
+    letterSpacing: 2,
+    marginBottom: spacing[2],
+  },
   tagline: { ...typography.body, color: 'rgba(255,255,255,0.8)' },
 
   card: {
@@ -240,34 +289,57 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   cardTitle: { ...typography.h1, color: colors.ink, marginBottom: spacing[1] },
-  cardSubtitle: { ...typography.body, color: colors.ink3, marginBottom: spacing[6] },
+  cardSubtitle: {
+    ...typography.body,
+    color: colors.ink3,
+    marginBottom: spacing[6],
+  },
 
   errorBanner: {
-    backgroundColor: '#FEE8E8', borderRadius: radius.sm,
-    padding: spacing[3], marginBottom: spacing[4],
+    backgroundColor: '#FEE8E8',
+    borderRadius: radius.sm,
+    padding: spacing[3],
+    marginBottom: spacing[4],
   },
   errorText: { ...typography.small, color: colors.danger },
 
   nameRow: { flexDirection: 'row' },
 
   fieldGroup: { marginBottom: spacing[4] },
-  label: { ...typography.small, color: colors.ink2, marginBottom: spacing[2], fontWeight: '600' },
+  label: {
+    ...typography.small,
+    color: colors.ink2,
+    marginBottom: spacing[2],
+    fontWeight: '600',
+  },
   input: {
-    borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md,
-    paddingHorizontal: spacing[4], paddingVertical: spacing[3],
-    ...typography.body, color: colors.ink, backgroundColor: colors.bgSoft,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    ...typography.body,
+    color: colors.ink,
+    backgroundColor: colors.bgSoft,
   },
   hint: { ...typography.tiny, color: colors.ink3, marginTop: spacing[2] },
 
   primaryBtn: {
-    backgroundColor: colors.blue, borderRadius: radius.md,
-    paddingVertical: spacing[4], alignItems: 'center',
-    marginTop: spacing[2], marginBottom: spacing[5],
+    backgroundColor: colors.blue,
+    borderRadius: radius.md,
+    paddingVertical: spacing[4],
+    alignItems: 'center',
+    marginTop: spacing[2],
+    marginBottom: spacing[5],
   },
   primaryBtnPressed: { opacity: 0.85 },
   primaryBtnText: { ...typography.body, color: '#fff', fontWeight: '700' },
 
-  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   footerText: { ...typography.small, color: colors.ink3 },
   footerLink: { ...typography.small, color: colors.blue, fontWeight: '700' },
 });

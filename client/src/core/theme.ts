@@ -75,12 +75,12 @@ export const typography = {
     ios: 'System',
     android: 'Roboto',
   }),
-  display: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
-  h1: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
-  h2: { fontSize: 18, fontWeight: '700', letterSpacing: -0.2 },
-  body: { fontSize: 15, fontWeight: '500', letterSpacing: -0.1 },
-  small: { fontSize: 13, fontWeight: '500', letterSpacing: -0.1 },
-  tiny: { fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
+  display: { fontSize: 28, fontWeight: '800' as const, letterSpacing: -0.5 },
+  h1: { fontSize: 22, fontWeight: '700' as const, letterSpacing: -0.3 },
+  h2: { fontSize: 18, fontWeight: '700' as const, letterSpacing: -0.2 },
+  body: { fontSize: 15, fontWeight: '500' as const, letterSpacing: -0.1 },
+  small: { fontSize: 13, fontWeight: '500' as const, letterSpacing: -0.1 },
+  tiny: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.5 },
 };
 
 export const shadows = {
