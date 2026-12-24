@@ -29,6 +29,7 @@ import {
   Animated,
   Keyboard,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -74,6 +75,7 @@ export function CardSheet({
   onClose,
   onSaved,
 }: CardSheetProps) {
+  const { top: topInset } = useSafeAreaInsets();
   const { bottom: bottomInset } = useSafeAreaInsets();
   const isEditing = initialCard !== null;
 
@@ -84,6 +86,8 @@ export function CardSheet({
   const [color, setColor] = useState<Card['color']>('blue');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sheetHeight, setSheetHeight] = useState(0);
+  const screenHeight = Dimensions.get('window').height;
 
   // ── Keyboard animation ───────────────────────────────────────────────────────
   // sheetOffset drives a translateY on the whole sheet.
@@ -95,8 +99,15 @@ export function CardSheet({
     const show = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
       (e) => {
+        // Clamp so the sheet's top edge never rises above the safe area,
+        // otherwise a tall sheet gets pushed behind the status bar.
+        const maxTranslate = Math.max(
+          0,
+          screenHeight - sheetHeight - topInset - 8
+        );
+        const translate = Math.min(e.endCoordinates.height, maxTranslate);
         Animated.timing(sheetOffset, {
-          toValue: -e.endCoordinates.height,
+          toValue: -translate,
           // Match the keyboard's own spring duration on iOS
           duration: Platform.OS === 'ios' ? e.duration : 200,
           useNativeDriver: true,
@@ -117,7 +128,7 @@ export function CardSheet({
       show.remove();
       hide.remove();
     };
-  }, [sheetOffset]);
+  }, [sheetOffset, topInset, sheetHeight, screenHeight]);
 
   // Reset position when sheet closes so next open starts flush to bottom
   useEffect(() => {
@@ -202,6 +213,7 @@ export function CardSheet({
             styles.sheet,
             { paddingBottom: Math.max(bottomInset, spacing[5]) },
           ]}
+          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
         >
           {/* Handle + header */}
           <View style={styles.sheetHandle} />
